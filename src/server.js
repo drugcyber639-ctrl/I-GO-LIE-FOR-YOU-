@@ -35,7 +35,7 @@ app.get("/api/inventory", async (req, res) => {
     res.status(status).json({ success: false, error: status === 400 ? error.message : "Inventory service is temporarily unavailable." });
   }
 });
-app.get("/api/supplier/balance", async (_req, res) => {
+app.get("/api/supplier/balance", loadActiveUser, requireAdmin, async (_req, res) => {
   try { res.set("Cache-Control", "no-store").json(await getBalance()); }
   catch { res.status(502).json({ success: false, error: "Supplier balance is unavailable." }); }
 });
