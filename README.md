@@ -1,32 +1,49 @@
 # I GO LIE FOR YOU
 
-A global virtual-number rental marketplace foundation. The current release is an early-stage scaffold: the storefront and read-only inventory API are implemented; authentication, payment verification, supplier ordering, SMS delivery, and production operations remain to be completed and independently tested.
+Global virtual-number rental marketplace foundation. This branch adds server-managed customer authentication and role-protected dashboard APIs while retaining Quackr read-only inventory integration and mock mode.
 
-## Current safety defaults
-- `QUACKR_MOCK_MODE=true` by default. Mock inventory is explicitly marked and returns zero stock.
-- No payment is collected.
-- The order endpoint creates a pending demo record only; it never purchases or reserves a number.
-- Quackr credentials are server-side only.
+## Security and current scope
+- Argon2id password hashing; email normalized to lowercase.
+- PostgreSQL-backed Express sessions with HttpOnly, SameSite=Lax cookies; Secure cookies in production.
+- Session ID regenerated at login; logout destroys the server-side session.
+- Session-bound CSRF tokens required for state-changing API requests.
+- Registration and login rate limits.
+- Backend customer/admin authorization and account-disable checks.
+- Public registration always creates CUSTOMER. Admin provisioning is manual.
+- Quackr remains server-side; mock mode remains enabled by default. No payment or supplier purchase is implemented.
 
-## Requirements
-- Node.js 20+
-- PostgreSQL for database-backed features (not required to start the current read-only storefront)
+## Setup
+Requires Node.js 20+ and PostgreSQL.
+1. Copy .env.example to .env.
+2. Set DATABASE_URL.
+3. Set SESSION_SECRET to at least 32 random characters (generate using openssl rand -base64 48).
+4. Run npm install.
+5. Run npx prisma generate.
+6. Run npx prisma migrate deploy.
+7. Run npm start, or npm run dev.
 
-## Run locally
-1. Copy `.env.example` to `.env`.
-2. Run `npm install`.
-3. Run `npm run dev`.
-4. Open http://localhost:3000.
+For a new development database, use npx prisma migrate dev. Never use prisma migrate reset on data you need to keep.
 
-For Prisma: configure `DATABASE_URL`, then run `npx prisma generate` and `npx prisma migrate dev --name init`.
+## Authentication routes
+- POST /api/auth/register — fullName, email, password, confirmPassword.
+- POST /api/auth/login — email and password.
+- POST /api/auth/logout — requires x-csrf-token.
+- GET /api/auth/me — authenticated profile.
+- GET /api/csrf — obtains session-bound CSRF token.
+- GET /api/customer/dashboard — authenticated customer's own orders and rentals.
+- GET /api/admin/dashboard — ADMIN only; live database counts.
+- GET /api/admin/customers — ADMIN only.
+- PATCH /api/admin/customers/:id/status — ADMIN only; body status ACTIVE or DISABLED and CSRF token.
 
-## Quackr
-Set `QUACKR_MOCK_MODE=false` and `QUACKR_API_KEY` only after verifying the current supplier documentation and credentials. The adapter currently implements the documented read-only `GET /balance` and `GET /inventory` calls. No purchase endpoint has been inferred or invented. Do not expose the API key to the browser or commit it.
+For POST, PATCH, PUT and DELETE requests, fetch /api/csrf first and send the returned token in x-csrf-token. Keep browser cookies enabled.
 
-## API
-- `GET /api/health`
-- `GET /api/inventory?locale=US&duration=oneMonth&carrier=US4&instant=true`
-- `POST /api/orders/demo` — creates a non-payable demo order and clearly marks it as not purchased.
+## Initial administrator provisioning
+There is no public admin registration or role-assignment endpoint. After creating an account, a trusted operator may promote the verified owner through a restricted database administration channel:
+UPDATE "User" SET "role" = 'ADMIN' WHERE "email" = 'verified-owner@example.com';
+Never expose this operation to public application requests.
 
-## Before production
-Implement and test user authentication, authorization, verified payment webhooks/manual-transfer reconciliation, idempotent supplier order placement using the actual Quackr purchase workflow, rental lifecycle and SMS polling/webhooks, admin audit logs, fraud/abuse controls, email notifications, monitoring, backups, migrations, and deployment secrets. Add legal/compliance review for the jurisdictions and use cases served. Never advertise a rental as available or active until the supplier confirms it.
+## Production deployment
+Set NODE_ENV=production, DATABASE_URL and a unique SESSION_SECRET in the platform secret manager. Terminate TLS at a trusted reverse proxy; the application trusts one proxy hop in production. Ensure the proxy overwrites forwarded headers. Use HTTPS and restrict database network access. Keep QUACKR_MOCK_MODE=true until supplier credentials and official workflows are separately reviewed and tested. Apply migrations as a release step with npm run db:migrate.
+
+## Known limitations
+Email verification, password reset/change, MFA, self-service profile editing, admin role-management UI, payment verification, supplier purchases, SMS delivery and audit trail are not implemented. The demo order endpoint remains non-persistent and non-payable. Automated integration tests require a disposable PostgreSQL database; do not point tests at production.
