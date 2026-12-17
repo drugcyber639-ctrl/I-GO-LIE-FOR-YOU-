@@ -21,10 +21,9 @@ Requires Node.js 20+ and PostgreSQL.
 2. Set DATABASE_URL.
 3. Set SESSION_SECRET to at least 32 random characters (generate using openssl rand -base64 48).
 4. Run npm install.
-5. Run npm install (this installs the Prisma CLI needed by the release migration command).
-6. Run npm run db:generate.
-7. Run npm run db:migrate.
-8. Run npm start, or npm run dev.
+5. Run npm run db:generate.
+6. Run npm run db:migrate.
+7. Run npm start, or npm run dev.
 
 The baseline migration creates the original marketplace tables with guarded CREATE statements, so it can initialize an empty database and safely establish migration history on a database that already has those tables. The later authentication and session-ownership migrations then add their changes. Back up any existing database before its first migration run. Never use prisma migrate reset on data you need to keep.
 
