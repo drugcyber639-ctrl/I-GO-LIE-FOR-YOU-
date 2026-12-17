@@ -69,9 +69,9 @@ export async function register(req, res) {
   try {
     const passwordHash = await argon2.hash(password, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
     await prisma.user.create({ data: { fullName, email, passwordHash } });
-    return res.status(201).json({ success: true, message: "Account created. You can now sign in." });
+    return res.status(202).json({ success: true, message: "If the details are eligible, account setup can continue. You can try signing in." });
   } catch (error) {
-    if (error?.code === "P2002") return res.status(409).json({ success: false, error: "Unable to create an account with those details." });
+    if (error?.code === "P2002") return res.status(202).json({ success: true, message: "If the details are eligible, account setup can continue. You can try signing in." });
     throw error;
   }
 }
