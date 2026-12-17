@@ -48,8 +48,9 @@ const csrfSafeMethods = new Set(["GET", "HEAD", "OPTIONS"]);
 export function csrfProtection(req, res, next) {
   if (csrfSafeMethods.has(req.method)) return next();
   const supplied = req.get("x-csrf-token");
-  if (!req.session?.csrfToken || !supplied ||
-      !crypto.timingSafeEqual(Buffer.from(req.session.csrfToken), Buffer.from(String(supplied)))) {
+  const expected = Buffer.from(req.session?.csrfToken || "");
+  const actual = Buffer.from(String(supplied || ""));
+  if (!expected.length || expected.length !== actual.length || !crypto.timingSafeEqual(expected, actual)) {
     return res.status(403).json({ success: false, error: "Invalid or missing CSRF token." });
   }
   next();
