@@ -20,8 +20,8 @@ export class PrismaSessionStore extends session.Store {
       const expiresAt = data.cookie?.expires ? new Date(data.cookie.expires) : new Date(Date.now() + 86400000);
       await prisma.session.upsert({
         where: { sid },
-        create: { sid, data, expiresAt },
-        update: { data, expiresAt }
+        create: { sid, data, userId: data.userId || null, expiresAt },
+        update: { data, userId: data.userId || null, expiresAt }
       });
       callback(null);
     } catch (error) { callback(error); }
@@ -30,7 +30,7 @@ export class PrismaSessionStore extends session.Store {
   async touch(sid, data, callback = () => {}) {
     try {
       const expiresAt = data.cookie?.expires ? new Date(data.cookie.expires) : new Date(Date.now() + 86400000);
-      await prisma.session.updateMany({ where: { sid }, data: { expiresAt } });
+      await prisma.session.updateMany({ where: { sid }, data: { expiresAt, userId: data.userId || null } });
       callback(null);
     } catch (error) { callback(error); }
   }
