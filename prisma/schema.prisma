@@ -1,5 +1,10 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
 enum UserStatus { ACTIVE DISABLED }
 enum OrderStatus { PENDING_PAYMENT PAYMENT_REVIEW PAID SUPPLIER_PENDING FULFILLED FAILED CANCELLED }
 enum PaymentMethod { CRYPTO BANK_TRANSFER }
@@ -16,13 +21,17 @@ model User {
   updatedAt DateTime @updatedAt
   orders Order[]
   rentals Rental[]
+  sessions Session[]
   @@index([status])
 }
 model Session {
   sid String @id
   data Json
+  userId String?
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   @@index([expiresAt])
+  @@index([userId])
 }
 model Order {
   id String @id @default(cuid())
