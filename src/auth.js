@@ -7,6 +7,8 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaSessionStore } from "./session-store.js";
 
 const prisma = new PrismaClient();
+// Verify a dummy Argon2id hash for unknown accounts to reduce account-enumeration timing differences.
+const dummyPasswordHash = await argon2.hash("invalid-login-placeholder-never-a-real-account", { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
 const production = process.env.NODE_ENV === "production";
 const secret = process.env.SESSION_SECRET;
 if (production && (!secret || secret.length < 32)) {
@@ -81,8 +83,9 @@ export async function login(req, res) {
   if (!parsed.success) return res.status(400).json({ success: false, error: "Invalid email or password." });
   const email = parsed.data.email.toLowerCase();
   const user = await prisma.user.findUnique({ where: { email } });
-  const valid = user && user.status === "ACTIVE" && await argon2.verify(user.passwordHash, parsed.data.password).catch(() => false);
-  if (!valid) return res.status(401).json({ success: false, error: "Invalid email or password." });
+  const hashToVerify = user?.passwordHash || dummyPasswordHash;
+  const passwordMatches = await argon2.verify(hashToVerify, parsed.data.password).catch(() => false);
+  if (!user || user.status !== "ACTIVE" || !passwordMatches) return res.status(401).json({ success: false, error: "Invalid email or password." });
 
   await new Promise((resolve, reject) => req.session.regenerate(error => error ? reject(error) : resolve()));
   req.session.userId = user.id;
@@ -158,10 +161,8 @@ export async function updateCustomerStatus(req, res) {
   if (req.params.id === req.user.id && parsed.data.status === "DISABLED") return res.status(400).json({ success: false, error: "You cannot disable your own account." });
   const user = await prisma.user.update({ where: { id: req.params.id }, data: { status: parsed.data.status }, select: { id: true, status: true } });
   if (parsed.data.status === "DISABLED") {
-    // Remove every persisted session belonging to this user; session payloads are JSON.
-    const rows = await prisma.session.findMany({ select: { sid: true, data: true } });
-    const sids = rows.filter(row => row.data?.userId === user.id).map(row => row.sid);
-    if (sids.length) await prisma.session.deleteMany({ where: { sid: { in: sids } } });
+    // Ownership is indexed in the session table; revoke this account's sessions without a table scan.
+    await prisma.session.deleteMany({ where: { userId: user.id } });
   }
   res.json({ success: true, user });
 }
