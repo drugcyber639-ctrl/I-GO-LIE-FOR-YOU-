@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAYMENT_REVIEW
+  PAID
+  SUPPLIER_PENDING
+  FULFILLED
+  FAILED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CRYPTO
+  BANK_TRANSFER
+}
+
+enum PaymentStatus {
+  PENDING
+  UNDER_REVIEW
+  CONFIRMED
+  REJECTED
+  EXPIRED
+}
+
+enum RentalStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CUSTOMER")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  orders       Order[]
+  rentals      Rental[]
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  userId         String?
+  user           User?       @relation(fields: [userId], references: [id])
+  locale         String
+  duration       String
+  carrier        String?
+  quantity       Int         @default(1)
+  currency       String
+  amountMinor    Int?
+  status         OrderStatus @default(PENDING_PAYMENT)
+  supplierRef    String?
+  demo           Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  payments       Payment[]
+  rentals        Rental[]
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id])
+  method            PaymentMethod
+  status            PaymentStatus @default(PENDING)
+  currency          String
+  amountMinor       Int
+  providerReference String?
+  proofUrl          String?
+  verifiedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([orderId, status])
+}
+
+model Rental {
+  id          String       @id @default(cuid())
+  userId      String
+  user        User         @relation(fields: [userId], references: [id])
+  orderId     String
+  order       Order        @relation(fields: [orderId], references: [id])
+  phoneNumber String?
+  locale      String
+  carrier     String?
+  duration    String
+  status      RentalStatus @default(ACTIVE)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  createdAt   DateTime     @default(now())
+  messages    SmsMessage[]
+
+  @@index([userId, status])
+}
+
+model SmsMessage {
+  id          String   @id @default(cuid())
+  rentalId    String
+  rental      Rental   @relation(fields: [rentalId], references: [id])
+  sender      String?
+  body        String
+  receivedAt  DateTime @default(now())
+  supplierRef String?
+}

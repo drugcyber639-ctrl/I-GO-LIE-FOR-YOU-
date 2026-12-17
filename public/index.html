@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d0b">
+  <meta name="description" content="Explore virtual number rental options around the world with I GO LIE FOR YOU.">
+  <title>I GO LIE FOR YOU — Global Number Rentals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="announcement"><span class="pulse"></span> GLOBAL VIRTUAL NUMBER MARKETPLACE <span class="announcement-right">SECURE BY DESIGN</span></div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="I GO LIE FOR YOU home"><span class="brand-mark">IG</span><span>I GO LIE <b>FOR YOU</b><small>GLOBAL NUMBER RENTALS</small></span></a>
+    <nav><a href="#catalog">Explore numbers</a><a href="#how">How it works</a><a href="#support">Support</a></nav>
+    <div class="header-actions"><select id="currency" aria-label="Currency"><option>USD</option><option>EUR</option><option>NGN</option></select><a class="login-link" href="#account">Sign in</a></div>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span></span> CONNECT WITHOUT BORDERS</div>
+        <h1>Your next number.<br><em>Anywhere.</em></h1>
+        <p>Explore virtual number rental options across supported regions. Clear choices, straightforward rentals, and a global-first experience.</p>
+        <div class="hero-actions"><a class="button primary" href="#catalog">Explore numbers <span>↗</span></a><a class="text-link" href="#how">How it works <span>→</span></a></div>
+        <div class="hero-proof"><span>✳</span> Transparent rental options <i></i> Built for global access</div>
+      </div>
+      <div class="hero-art" aria-label="Abstract global connectivity illustration">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="globe"><div class="globe-lines"></div><span>IG</span></div>
+        <div class="float-card card-top"><span class="flag">🌐</span><span><b>Global reach</b><small>Multiple regions</small></span><strong>↗</strong></div>
+        <div class="float-card card-bottom"><span class="signal">⌁</span><span><b>One place to manage</b><small>Rental experience</small></span><span class="live-dot"></span></div>
+      </div>
+    </section>
+    <section class="ticker"><span>GLOBAL ACCESS</span><b>✳</b><span>FLEXIBLE DURATIONS</span><b>✳</b><span>USD · EUR · NGN</span><b>✳</b><span>BUILT FOR CLARITY</span></section>
+    <section class="catalog section" id="catalog">
+      <div class="section-heading"><div><div class="eyebrow">THE CATALOG</div><h2>Find your <em>connection.</em></h2></div><p>Choose a region and rental duration to check the latest supported inventory.</p></div>
+      <div class="search-panel">
+        <label>COUNTRY / REGION<select id="locale"><option value="US">🇺🇸 United States</option><option value="UK">🇬🇧 United Kingdom</option><option value="CA">🇨🇦 Canada</option><option value="AU">🇦🇺 Australia</option><option value="DE">🇩🇪 Germany</option><option value="NL">🇳🇱 Netherlands</option><option value="HK">🇭🇰 Hong Kong</option><option value="FI">🇫🇮 Finland</option><option value="ES">🇪🇸 Spain</option><option value="IT">🇮🇹 Italy</option><option value="MX">🇲🇽 Mexico</option><option value="PL">🇵🇱 Poland</option></select></label>
+        <label>RENTAL DURATION<select id="duration"><option value="oneDay">24 hours</option><option value="oneWeek">7 days</option><option value="oneMonth" selected>30 days</option><option value="threeMonths">90 days</option><option value="sixMonths">180 days</option><option value="twelveMonths">365 days</option><option value="halfDay">12 hours</option></select></label>
+        <label>CARRIER <select id="carrier"><option value="">Any supported carrier</option><option value="US1">US1</option><option value="US4">US4</option></select></label>
+        <button class="button primary search-button" id="check-stock">Check inventory <span>→</span></button>
+      </div>
+      <div class="catalog-result" id="inventory-result" role="status" aria-live="polite"><div class="result-icon">⌕</div><div><b>Choose your preferences</b><p>Check inventory to see whether the supplier currently reports stock for your selection.</p></div><span class="result-tag">LIVE CHECK</span></div>
+      <p class="fine-print">Availability is subject to supplier confirmation. Displayed inventory checks do not reserve a number.</p>
+    </section>
+    <section class="how section" id="how"><div class="section-heading"><div><div class="eyebrow">SIMPLE BY DESIGN</div><h2>Three steps. <em>One destination.</em></h2></div></div><div class="steps"><article><span>01</span><div class="step-icon">⌕</div><h3>Explore</h3><p>Choose a supported region, carrier option, and rental duration.</p></article><article><span>02</span><div class="step-icon">↗</div><h3>Review</h3><p>Review availability and the full price before choosing a payment method.</p></article><article><span>03</span><div class="step-icon">◎</div><h3>Manage</h3><p>Manage confirmed rentals and supported messages from your account.</p></article></div></section>
+    <section class="support section" id="support"><div><div class="eyebrow">HERE TO HELP</div><h2>Questions? <em>We’re listening.</em></h2><p>Our support experience is being prepared. Account and rental management will appear here as those features are implemented.</p></div><a class="button outline" href="mailto:support@example.com">Contact support ↗</a></section>
+  </main>
+  <footer><a class="brand" href="/"><span class="brand-mark">IG</span><span>I GO LIE <b>FOR YOU</b><small>GLOBAL NUMBER RENTALS</small></span></a><span>© <span id="year"></span> I GO LIE FOR YOU</span><span class="footer-note">Availability and service coverage vary by region.</span></footer>
+</body>
+</html>
